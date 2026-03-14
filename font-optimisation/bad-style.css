@@ -1,0 +1,83 @@
+/* bad-style.css */
+
+body {
+  /* MISTAKE 4: Mixing multiple massive custom fonts across different elements */
+  font-family: 'Open Sans', Arial, sans-serif;
+  background-color: #f0f4f8;
+  color: #333;
+  margin: 0;
+  padding: 0;
+  /* Simulating a slow network environment will make the CLS very obvious */
+}
+
+.container {
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+header {
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 20px;
+  margin-bottom: 30px;
+}
+
+h1 {
+  /* Heavy custom font */
+  font-family: 'Roboto', sans-serif;
+  font-weight: 900;
+  font-size: 48px;
+  margin: 0 0 10px 0;
+  color: #1a202c;
+}
+
+.subtitle {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: 24px;
+  color: #718096;
+  margin: 0;
+}
+
+h2, h3 {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+p {
+  font-size: 18px;
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.action-button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  font-family: 'Roboto', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: white;
+  background-color: #e53e3e;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 30px;
+  transition: background-color 0.2s;
+}
+
+.action-button:hover {
+  background-color: #c53030;
+}
+
+.demo-block {
+  margin-top: 40px;
+  padding: 20px;
+  background-color: #edf2f7;
+  border-left: 4px solid #4a5568;
+}

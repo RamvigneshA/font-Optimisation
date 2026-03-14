@@ -1,0 +1,73 @@
+Font Optimization Masterclass: HTML to React & Next.js
+📚 What We Just Learned (The Core Concepts)
+To prevent Flash of Invisible Text (FOIT), render blocking, and Cumulative Layout Shift (CLS), we learned the following battle-tested techniques:
+
+Preconnect (<link rel="preconnect">)
+
+The Problem: Browsers wait until they read the CSS to connect to Google's font servers (fonts.googleapis.com & fonts.gstatic.com).
+The Fix: We tell the browser in the HTML <head> to open background connections to Google immediately before downloading anything.
+Preload (<link rel="preload">)
+
+The Problem: CSS files are render-blocking by default.
+The Fix: Preloading tells the browser "This CSS file containing my fonts is critical, download it with the highest priority!"
+Specific Weights
+
+The Problem: Requesting weights 100-900 for a font creates a massive CSS payload that takes forever to download.
+The Fix: ONLY request exactly what you use (e.g., Roboto:wght@400;700). This cuts file size by > 90%.
+Display Swap (display=swap)
+
+The Problem: Browsers hide text completely (FOIT - Flash of Invisible Text) while waiting for the custom font to download.
+The Fix: display=swap forces the browser to immediately show text using a system fallback font (like Arial/Times New), and then seamlessly "swaps" to the custom font once it's ready.
+Size-Adjust for CLS (Cumulative Layout Shift)
+
+The Problem: When display=swap happens, Arial is wider/taller than Roboto. The text changing shape causes the whole webpage layout to violently shift, ruining the user experience.
+The Fix: We created a custom CSS @font-face that used size-adjust to perfectly squish Arial into the exact physical dimensions of Roboto. When the fonts swap, the layout stays perfectly still!
+⚛️ How Do We Do This in a Standard React App?
+If you are using Create React App (CRA) or standard Vite + React, unfortunately, you have to do exactly what we just did manually! React is just Javascript rendering HTML.
+
+You would open your public/index.html file and paste the exact same optimized Google Fonts tags into the <head>:
+
+html
+<!-- public/index.html inside a React App -->
+<head>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+(Note: Calculating the exact size-adjust percentages for CLS is very difficult to do manually in React!)
+
+⏭️ How Do We Do This in Next.js? (The Ultimate Solution)
+Because font optimization is so mathematically difficult (especially size-adjust for CLS), Next.js built an automated module called @next/font.
+
+In Next.js, YOU NO LONGER WRITE <link> TAGS IN HTML.
+
+Next.js Automates Everything We Just Learned:
+When you use the next/font/google module in your Next.js project layout:
+
+javascript
+// Example in Next.js (app/layout.js)
+import { Roboto } from 'next/font/google';
+// 1. We import the exact weights we need (Fix 3)
+// 2. We enable display: swap automatically (Fix 4)
+const robotoFont = Roboto({
+  weight: ['400', '700'],
+  style: ['normal', 'italic'],
+  subsets: ['latin'],
+  display: 'swap',
+});
+export default function RootLayout({ children }) {
+  // We apply the class to the HTML body
+  return (
+    <html lang="en" className={robotoFont.className}>
+      <body>{children}</body>
+    </html>
+  );
+}
+Why Next.js is "Magic":
+When you build your Next.js project, the Next.js compiler does the following:
+
+Zero Network Requests: At build time, Next.js actually downloads the Google Font .woff2 files into your project folder! When a user visits your site, there are ZERO network requests to Google. Your own server serves the font. This completely eliminates the need for Preconnect (Fix 1).
+Automatic Preload: Next.js automatically injects the <link rel="preload"> tags into your HTML head to load its local font files instantly (Fix 2).
+Automatic CLS Prevention (size-adjust): This is the best part. Next.js mathematically calculates the exact size-adjust, ascent-override, and descent-override percentages for your specific fallback fonts automatically! It injects the "Squished Fallback Font" CSS we built manually, guaranteeing zero Layout Shift without you writing a single line of CSS.
+Conclusion: We learned the manual HTML/CSS pain so you understand why Next.js built @next/font. Next.js automates all five of those complex optimization steps automatically!

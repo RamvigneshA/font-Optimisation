@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bad Font Loading Example</title>
+
+  <!-- FIX 1: Preconnect establishes early background connections to the font servers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- FIX 2: Preload the Google Fonts CSS so it isn't blocked by other assets -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@1,300&display=swap">
+
+  <!-- FIX 3: Load ONLY the exact weights we use (cut file size by 90%) -->
+  <!-- FIX 4: Added &display=swap so text NEVER goes invisible (fixes FOIT) -->
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@1,300&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="bad-style.css">
+</head>
+
+<body>
+
+  <div class="container">
+    <header>
+      <h1>The Worst Typography Experience</h1>
+      <p class="subtitle">Witness the FOIT, FOUT, and CLS.</p>
+    </header>
+
+    <main>
+      <section class="content">
+        <h2>Why is this happening?</h2>
+        <p>
+          This page is intentionally designed to cause Cumulative Layout Shift (CLS) and Flash of Invisible Text (FOIT).
+        </p>
+        <p>
+          We are importing three massive font families (Roboto, Open Sans, Lato) with every single weight available.
+          The browser has to download huge CSS files and then initiate massive font downloads before it knows how to
+          render this text smoothly.
+        </p>
+        <button class="action-button">Trying to click me is dangerous!</button>
+      </section>
+
+      <section class="demo-block">
+        <h3>Notice the Layout Shift?</h3>
+        <p>
+          Because the fallback fonts (Arial/Times New Roman) have different heights and widths than our custom fonts,
+          the moment the custom fonts finally load, all this text will suddenly change size and push everything below it
+          around.
+          If you tried to click that button above right as the fonts loaded, you might miss it entirely!
+        </p>
+      </section>
+    </main>
+  </div>
+
+</body>
+
+</html>

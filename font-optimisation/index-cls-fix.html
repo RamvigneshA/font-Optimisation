@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced CLS Fix (Size-Adjust)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    /* 
+      THE MAGIC FIX FOR LAYOUT SHIFT (CLS) 
+      
+      Problem: Arial (system font) is taller and wider than Roboto (custom font). 
+      When "display=swap" happens, the text shrinks and pulls all the buttons UP.
+      
+      Solution: We create a custom "@font-face" for our fallback font (Arial).
+      We use "size-adjust", "ascent-override", and "descent-override" to force Arial 
+      to be the EXACT same physical dimensions as Roboto. 
+    */
+    
+    @font-face {
+      font-family: 'Fallback-For-Roboto';
+      src: local('Arial');
+      /* We shrink Arial by 93% to match Roboto's smaller width */
+      size-adjust: 93.34%; 
+      /* We manually set the exact line heights of Roboto */
+      ascent-override: 92.77%; 
+      descent-override: 24.42%;
+      line-gap-override: 0%;
+    }
+
+    body {
+      background-color: #f7fafc;
+      color: #2d3748;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    /* WE USE OUR CUSTOM FALLBACK FONT FIRST */
+    .smart-text {
+      /* Browser uses our perfectly-sized Arial FIRST, then swaps to Roboto */
+      font-family: 'Roboto', 'Fallback-For-Roboto', sans-serif;
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .action-button {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      font-size: 20px;
+      color: white;
+      background-color: #3182ce;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="smart-text">
+      Notice how this block of text does NOT change size when the font suddenly loads? 
+      We forced the system font to be the exact same volume as Roboto. The text will change style, but the structural box stays identical.
+    </div>
+    
+    <!-- Watch this button! It will NOT move during the FOUT swap! -->
+    <button class="action-button">I will stay perfectly still!</button>
+  </div>
+
+</body>
+</html>
